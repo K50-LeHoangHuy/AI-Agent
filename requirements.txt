@@ -4,3 +4,8 @@ plotly
 supabase
 requests
 scikit-learn
+beautifulsoup4
+faiss-cpu>=1.9,<2
+numpy>=1.26,<3
+pypdf>=5,<7
+python-docx>=1.1,<2
