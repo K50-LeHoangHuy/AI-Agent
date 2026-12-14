@@ -4,11 +4,13 @@
 
 Ứng dụng sử dụng Streamlit cho giao diện, Supabase cho cơ sở dữ liệu và xác thực, Cloudflare Workers AI cho sinh câu trả lời và embeddings, FAISS cho tìm kiếm ngữ nghĩa.
 
+**Ứng dụng online:** https://ai-agent-laptopstore.streamlit.app
+
 ## 1. Giới thiệu
 
 Laptop AI hỗ trợ khách tìm hiểu sản phẩm theo ngân sách, tra cứu cấu hình và hỏi về các nội dung đã được cung cấp trong tài liệu. Khi thông tin chưa đủ, ứng dụng đề nghị chuyển yêu cầu sang nhân viên thông qua phiếu hỗ trợ nội bộ.
 
-Hệ thống áp dụng **RAG — Retrieval-Augmented Generation**: truy xuất thông tin liên quan trước, sau đó cung cấp thông tin này cho mô hình để tạo câu trả lời có dẫn nguồn.
+Hệ thống kết hợp **quy tắc Python** và **RAG — Retrieval-Augmented Generation**. Python lọc các điều kiện số học và sàng lọc danh sách gaming ban đầu; RAG truy xuất tài liệu liên quan để mô hình diễn đạt câu trả lời có nguồn. Không phải mọi câu trả lời đều do mô hình sinh ra.
 
 Đây là ứng dụng phục vụ học tập. Chính sách mô phỏng được phân biệt với thông tin thực tế; giá thu thập từ website là giá tham khảo tại thời điểm ghi nhận.
 
@@ -16,13 +18,28 @@ Hệ thống áp dụng **RAG — Retrieval-Augmented Generation**: truy xuất 
 
 ### Trò chuyện và tư vấn
 
-- Giao diện trò chuyện với tin nhắn khách ở bên phải, câu trả lời AI ở bên trái.
+- Giao diện nền tối; tin nhắn khách ở bên phải trong bong bóng xanh, chữ trắng; câu trả lời AI ở bên trái.
+- Lịch sử chiếm phần còn lại của thanh bên, tài khoản nằm phía dưới; vùng lịch sử có thể cuộn.
 - Tạo cuộc trò chuyện mới, chuyển giữa các cuộc trò chuyện gần đây.
 - Tra cứu cấu hình laptop và gợi ý một số lựa chọn theo ngân sách.
 - Lọc giá trên toàn danh mục trước khi chọn sản phẩm để tư vấn.
 - Liệt kê danh sách theo giá, hỗ trợ xem tiếp khi có nhiều kết quả.
 - Hiển thị nguồn tham khảo, thông tin nguồn và thời điểm thu thập nếu có.
 - Tìm kiếm nội dung trong tài liệu PDF, DOCX và TXT đã được quản trị viên tải lên.
+
+### Tư vấn gaming và tài liệu game
+
+- Giữ ngân sách đã nêu trong phần lịch sử gần đây khi khách bổ sung nhu cầu gaming.
+- Sàng lọc ban đầu bằng giá hợp lệ và bằng chứng GPU rời RTX/GTX hoặc Radeon RX dạng số trong trường GPU/tên sản phẩm; nhãn “Gaming” một mình chưa đủ. Loại máy có RAM đã biết dưới 8GB; không tự điền RAM thiếu.
+- Danh sách gaming ban đầu do Python tạo trực tiếp từ các mẫu đã qua quy tắc, tối đa 4 mẫu; chưa phải xếp hạng hiệu năng theo từng game. GPU tích hợp vẫn có thể phù hợp một số game, cần đối chiếu riêng.
+- Nhận câu trả lời tên game sau khi AI hỏi, như “Free Fire”, và các lượt đổi game trong cùng ngữ cảnh, như “Vậy còn PUBG”, “Còn Valorant thì sao?”. Không bảo đảm nhận đúng mọi câu dài hoặc cách viết tắt.
+- Tra tài liệu game theo tên vừa nhận diện, lọc kết quả chứa tên game trong tiêu đề/nội dung; giữ các nguồn liên quan để mô hình tham khảo. Phép lọc tên chưa chứng minh tài liệu đủ hoặc đúng cho mọi câu hỏi.
+- Thiếu tài liệu thì nói rõ chưa có thông tin cấu hình đã kiểm chứng và hiện mục **Nhờ nhân viên hỗ trợ**, thay vì lặp lại danh sách gaming chung và hỏi lại tên game.
+- Có tài liệu thì giải thích cấu hình, nền tảng và giới hạn có nguồn. Không xem thông số laptop là bằng chứng về yêu cầu của game; không tự tạo FPS hoặc cấu hình yêu cầu.
+
+Bộ tài liệu tham khảo đã chuẩn bị gồm **Free Fire qua BlueStacks 5, PUBG: BATTLEGROUNDS PC, VALORANT, Liên Minh Huyền Thoại, Counter-Strike 2, Dota 2, Genshin Impact và Honkai: Star Rail**. Phạm vi và ngày đối chiếu nằm trong từng file. Đọc rõ phiên bản/nền tảng: PUBG PC khác PUBG Mobile; yêu cầu giả lập không phải benchmark Free Fire.
+
+Tài liệu cấu hình game bổ sung kiến thức tham khảo, **chưa tự tạo cơ chế so khớp hoặc kiểm thử hiệu năng từng laptop**. Các nhãn FPS do nhà phát hành công bố không phải cam kết FPS cho một SKU laptop của cửa hàng.
 
 ### Tài khoản và phân quyền
 
@@ -56,20 +73,28 @@ Quản trị viên được xác định bằng UID đã cấu hình. Quyền tr
 
 ```mermaid
 flowchart TD
-    A["Sản phẩm web, kiến thức và tài liệu"] --> B["Thu thập, làm sạch và chia đoạn"]
-    B --> C["Supabase: văn bản, metadata và embeddings"]
-    C --> D["Dựng chỉ mục FAISS"]
-    Q["Câu hỏi khách hàng"] --> E["Lọc giá khi cần và truy xuất thông tin"]
-    D --> E
-    E --> F{"Có thông tin phù hợp?"}
-    F -->|Có| G["Mô hình tạo câu trả lời kèm nguồn"]
-    F -->|Chưa đủ| H["Đề nghị nhân viên hỗ trợ"]
-    G -->|Mô hình đánh dấu chưa đủ chứng cứ| H
-    H --> I["Khách kiểm tra và xác nhận gửi phiếu"]
-    I --> J["Quản trị viên tiếp nhận và xử lý"]
+    S["Sản phẩm, kiến thức, file công khai"] --> V["Supabase: nội dung và embeddings"]
+    V --> I["FAISS từ vector đã lưu"]
+    Q["Câu hỏi và lịch sử gần đây"] --> R{"Chọn luồng xử lý"}
+    R -->|Giá hoặc gaming ban đầu| P["Python lọc danh mục theo quy tắc"]
+    P --> A["Câu trả lời và nguồn"]
+    R -->|Tên game hoặc đổi game| T["Truy xuất tài liệu game"]
+    R -->|Cấu hình hoặc nội dung khác| U["Truy xuất sản phẩm, tài liệu phù hợp"]
+    I --> T
+    I --> U
+    T --> E{"Đủ thông tin?"}
+    U --> E
+    E -->|Có| L["Mô hình diễn đạt từ chứng cứ"]
+    L --> A
+    E -->|Chưa đủ| H["Giải thích giới hạn và đề nghị hỗ trợ"]
+    L -->|Chưa đủ chứng cứ| H
+    H --> F["Khách kiểm tra và xác nhận phiếu"]
+    F --> M["Quản trị viên tiếp nhận, xử lý"]
 ```
 
-Các truy vấn thuần liệt kê theo giá được xử lý trực tiếp bằng Python để giữ đúng điều kiện và số lượng kết quả. Tìm kiếm ngữ nghĩa được dùng cho các câu hỏi cần tra cứu thông tin liên quan.
+Với giá, Python chọn đúng tập sản phẩm trước: yêu cầu liệt kê đầy đủ có phân trang; yêu cầu vài gợi ý có thể nhờ mô hình diễn đạt. Danh sách gaming ban đầu được tạo bằng Python. Khi khách đã nêu tên game, luồng tiếp nối tra tài liệu game, không tự dùng lại danh sách laptop trước đó để kết luận chơi được game.
+
+Đây là sơ đồ nghiệp vụ; lỗi kết nối, quyền truy cập hoặc chỉ mục thật vẫn được báo riêng. Thiếu tài liệu game không đồng nghĩa chỉ mục sản phẩm đã hỏng.
 
 ## 4. Công nghệ
 
@@ -97,6 +122,7 @@ Không cần chạy mô hình ngôn ngữ trên laptop cá nhân. Các lời g�
 - **Sản phẩm:** thu thập từ các trang sản phẩm công khai của [HACOM](https://hacom.vn/) bằng công cụ thu thập trong ứng dụng.
 - **Kiến thức:** nội dung tham khảo hoặc quy trình mô phỏng được chuẩn bị cho bài toán cửa hàng laptop.
 - **Tài liệu bổ sung:** PDF, DOCX hoặc TXT được quản trị viên kiểm tra và cho phép dùng công khai.
+- **Cấu hình game:** bản tóm tắt tiếng Việt từ Riot Games, trang Steam do Valve phát hành, HoYoverse, PUBG Support và BlueStacks Support; URL gốc và ngày đối chiếu được ghi trong TXT. Tài liệu BlueStacks là nguồn của nhà cung cấp giả lập, không phải công bố cấu hình PC của Garena.
 
 Mỗi sản phẩm có thể lưu URL nguồn, tên nguồn và thời điểm thu thập. Các tài liệu mô phỏng có nhãn riêng để AI không trình bày chúng như cam kết thực tế của một doanh nghiệp.
 
@@ -113,6 +139,25 @@ Mỗi sản phẩm có thể lưu URL nguồn, tên nguồn và thời điểm t
 CSV được dùng để khôi phục dữ liệu vào database mới, không phải giá trực tuyến tại thời điểm đọc. Giữ nguyên các giá trị thiếu; không tự điền thông số hoặc giá chưa xác minh. Thông tin nguồn cụ thể cần đối chiếu ở từng bản ghi. Các sản phẩm mẫu Apple trong script seed sử dụng URL thông số của Apple, không phải dữ liệu giá HACOM.
 
 Không kèm dữ liệu tài khoản, hội thoại hoặc phiếu hỗ trợ thật trong dataset công khai. Embeddings có thể tạo lại từ dữ liệu nguồn; không bắt buộc xuất bảng `rag_documents` để cài đặt bản mới.
+
+### Tài liệu game trong bộ bàn giao
+
+Lưu các TXT vào `data/game_requirements/` trong repository để người cài mới có thể nạp lại. Chỉ đưa file vào GitHub **chưa** tự tạo embeddings hoặc đưa nội dung vào Supabase. Thư mục này được bổ sung cùng bản README cập nhật; nếu thay README riêng, cần tải thêm các TXT vào đúng đường dẫn.
+
+| File trong `data/game_requirements/` | Phạm vi / tên tài liệu nên dùng khi upload |
+|---|---|
+| `Free_Fire_BlueStacks5.txt` | Free Fire - BlueStacks 5 - yêu cầu và giới hạn |
+| `PUBG_PC.txt` | PUBG PC - PUBG BATTLEGROUNDS - cấu hình tham khảo |
+| `VALORANT_PC.txt` | VALORANT PC - cấu hình và điều kiện Windows |
+| `LMHT_PC.txt` | Liên Minh Huyền Thoại - LMHT - LoL - League of Legends PC |
+| `CS2_PC.txt` | CS2 - Counter-Strike 2 PC Windows |
+| `Dota_2_PC.txt` | Dota 2 - Dota2 PC Windows |
+| `Genshin_Impact_PC.txt` | Genshin Impact - Genshin - Nguyên Thần PC |
+| `Honkai_Star_Rail_PC.txt` | Honkai Star Rail - Honkai: Star Rail - HSR PC |
+
+Đặt tên có tên game để hỗ trợ truy xuất và lọc nguồn. Mỗi TXT có URL để dán vào form upload. Các file được đối chiếu ngày 14/12/2026; đây không phải ngày cập nhật của mọi trang nguồn. Tài liệu Honkai: Star Rail ghi rõ phạm vi thông báo phiên bản 4.7, không mặc định là phiên bản mới nhất về sau. Bảng nào chỉ có cấu hình tối thiểu thì không tự bổ sung cấu hình khuyến nghị.
+
+Giữ nguyên các nguồn và ghi chú giới hạn khi chỉnh sửa. Các file game là bản tóm tắt từ thông tin công khai thực tế; khác tài liệu vệ sinh laptop mang nhãn mô phỏng. Không tải các file hướng dẫn nạp tài liệu vào kho RAG như kiến thức trả lời khách.
 
 ### Xử lý dữ liệu
 
@@ -133,7 +178,7 @@ Vector được lưu bền vững trong Supabase. Chỉ mục FAISS nằm trong 
 | File/thư mục | Vai trò |
 |---|---|
 | `app.py` | Giao diện, điều hướng và tích hợp chức năng |
-| `ai.py` | Xử lý câu hỏi, lọc ngân sách, chuẩn bị ngữ cảnh và gọi mô hình |
+| `ai.py` | Điều phối câu hỏi, lọc giá/gaming, nhận lượt tên game/đổi game, chọn chứng cứ và gọi mô hình |
 | `rag_engine.py` | Đọc tài liệu, chia đoạn, embeddings, FAISS và quản lý chỉ mục |
 | `handoff.py` | Form chuyển yêu cầu từ chat sang phiếu hỗ trợ |
 | `accounts.py` | Đăng ký, đăng nhập, đăng xuất và xác định vai trò |
@@ -146,6 +191,7 @@ Vector được lưu bền vững trong Supabase. Chỉ mục FAISS nằm trong 
 | `stats.py` | Tổng hợp và trực quan hóa dữ liệu hỏi đáp |
 | `sql/` | Bộ dựng database mới, dữ liệu mẫu tùy chọn và hướng dẫn khôi phục |
 | `data/` | Dataset CSV và tài liệu nguồn dùng để khôi phục, kiểm tra ứng dụng |
+| `data/game_requirements/` | 8 TXT tham khảo cấu hình game, được upload riêng để lập chỉ mục |
 | `requirements.txt` | Thư viện cần cài đặt |
 
 Luồng RAG nâng cấp sử dụng các hàm truy xuất trong `rag_engine.py`; kho kiến thức không có trang xem công khai trong menu khách hàng.
@@ -253,6 +299,17 @@ Sau mỗi lần thu thập hoặc sửa/xóa sản phẩm, kiến thức, cần 
 
 Đối với PDF, DOCX hoặc TXT mới: tải file trong tab Tài liệu AI, nhập tên, chọn đúng loại mô phỏng/thực tế, kiểm tra nội dung và xác nhận. File được tạo embeddings ngay sau thao tác tải lên thành công.
 
+### Bước 7: Nạp các tài liệu game
+
+1. Trong **Quản trị → Tài liệu AI**, chọn từng TXT tại `data/game_requirements/`.
+2. Nhập tên tài liệu theo bảng ở mục 5, có tên game đầy đủ hoặc viết tắt liên quan.
+3. Dán URL nguồn trong TXT vào trường **URL nguồn**. Nếu file có nhiều URL, chọn nguồn chính đúng nội dung và giữ các URL còn lại trong file.
+4. Bỏ chọn **Đây là tài liệu mô phỏng** với các bản tóm tắt nguồn game thực tế. Đọc nội dung, đối chiếu nguồn rồi đánh dấu **Tôi đã kiểm tra nội dung và cho phép dùng để trả lời khách hàng**.
+5. Bấm **Đọc file và tạo embeddings**, chờ thông báo lập chỉ mục thành công rồi làm tiếp file khác.
+6. Tạo cuộc trò chuyện mới và thử chuỗi kiểm tra game ở mục 10; mở **Dữ liệu tham khảo** để đối chiếu tên, nền tảng và nguồn.
+
+File được lập chỉ mục ngay sau upload thành công. Không cần bấm thêm nút đồng bộ sản phẩm chỉ vì nạp các TXT game. Tải lại **cùng tên tài liệu** để thay thế bản đã có, không đổi tên mỗi lần và tạo nhiều bản trùng. Muốn chỉnh nội dung game, sửa TXT nguồn rồi upload lại, không chỉ sửa file trên GitHub.
+
 ## 9. Triển khai online
 
 1. Đưa đầy đủ các module Python, `requirements.txt`, thư mục `sql` và `data` lên GitHub. Các file như `accounts.py`, `collector.py`, `support.py`, `rag_engine.py`, `handoff.py` phải có đúng tên và vị trí để ứng dụng import được. Không chỉ tải riêng `app.py` hoặc vài file vừa sửa.
@@ -265,6 +322,14 @@ Sau mỗi lần thu thập hoặc sửa/xóa sản phẩm, kiến thức, cần 
 Nếu local và online dùng cùng Supabase và cùng model embeddings, bản online có thể sử dụng các vector đã lưu mà không cần tạo lại toàn bộ. Lưu sản phẩm hoặc tài liệu từ một bản sẽ cập nhật database chung; cần kiểm tra dữ liệu trước khi thao tác.
 
 Website nguồn có thể từ chối thu thập bằng HTTP 403 hoặc giới hạn yêu cầu. Khi đó công cụ dừng, không vượt chặn. Có thể sử dụng dataset đã lưu để demo; thử từ local chỉ khi nguồn vẫn cho phép truy cập, không bảo đảm sẽ thành công.
+
+### Cập nhật phiên bản đang chạy
+
+- Khi chỉ chỉnh logic `ai.py` hoặc CSS `app.py`, cập nhật đúng file trên GitHub và chờ Streamlit nạp commit mới. Không phải đồng bộ embeddings chỉ vì sửa Python/CSS.
+- Kiểm tra bằng **Trò chuyện mới**. Nếu hành vi cũ còn xuất hiện, kiểm tra file/nhánh/commit ứng dụng đang dùng và log triển khai; có thể reboot một lần khi cần nạp lại. Reboot không thay thế việc kiểm tra lỗi hoặc đồng bộ dữ liệu nguồn đã thay đổi.
+- Khi thay sản phẩm/kiến thức, đồng bộ chỉ mục theo quy trình cũ. Khi thay model embeddings hoặc cách tạo nội dung nhúng, cần kiểm tra tính tương thích và tạo lại chỉ mục phù hợp.
+- Các vector lưu trong Supabase không bị xóa chỉ vì đóng tab quản trị hoặc reboot app. Người dùng/tài khoản khác không cần đồng bộ riêng chỉ vì mở web ở máy khác.
+- Local và online chỉ chia sẻ dữ liệu khi trỏ cùng dự án Supabase. Nạp tài liệu trên local không tự làm một database online khác có tài liệu đó.
 
 Nên thêm các mục sau vào `.gitignore`:
 
@@ -283,11 +348,17 @@ __pycache__/
 | Hỏi cấu hình một mẫu có trong danh mục | Đúng mẫu, đúng thông tin được cung cấp, có nguồn |
 | Yêu cầu laptop từ 25 triệu trở xuống | Giá các sản phẩm được chọn không vượt mức |
 | Yêu cầu liệt kê tất cả theo giá | Có số lượng phù hợp và xem tiếp nếu cần |
+| Ngân sách 20 triệu → nhu cầu gaming | Danh sách ban đầu giữ giá trong mức, có bằng chứng GPU rời; chưa cam kết chơi được từng game |
+| AI hỏi game → “Free Fire” | Tra đúng tài liệu và phạm vi giả lập; thiếu tài liệu thì giải thích rõ và hiện hỗ trợ |
+| “Vậy còn PUBG” → “Còn Valorant thì sao?” | Nhận đúng game mới trong ngữ cảnh, giữ ngân sách gần đây, không hỏi lại tên game đã cung cấp |
+| Thử LMHT, CS2, Dota 2, Genshin Impact, Honkai Star Rail | Dẫn nguồn phù hợp, phân biệt tối thiểu/khuyến nghị và phiên bản/nền tảng |
 | Tải TXT/PDF có nội dung riêng rồi hỏi | Truy xuất được nội dung và dẫn đúng tài liệu; PDF có số trang khi phù hợp |
 | Hỏi điều không có đủ chứng cứ | Không tự đưa ra cam kết; đề nghị nhân viên khi cần |
 | Nhắn “Tôi muốn gặp nhân viên” | Hiện mục hỗ trợ; khách phải xác nhận trước khi tạo phiếu |
 | Khách gửi phiếu, quản trị cập nhật | Phiếu được lưu và khách xem được tiến độ |
 | Đăng nhập bằng các vai trò khác nhau | Menu đúng vai trò và quyền dữ liệu phù hợp |
+
+Một chuỗi demo ngắn: **“Tìm laptop gaming” → “Ngân sách 20 triệu” → “Free Fire” → “Vậy còn PUBG” → “Còn Valorant thì sao?” → “Tôi muốn gặp nhân viên”**. Chỉ gửi phiếu khi khách đã kiểm tra và xác nhận. Chuỗi này đã được thử thủ công trong quá trình phát triển; chưa phải bài đo tải hoặc đánh giá độ chính xác trên mọi câu hỏi.
 
 ## 11. Giới hạn hiện tại
 
@@ -295,6 +366,11 @@ __pycache__/
 - Có thể còn thiếu CPU, RAM, GPU hoặc các trường khác nếu nguồn chưa cung cấp hoặc chưa trích xuất được.
 - Embeddings giúp tìm thông tin gần nghĩa, không chứng minh thông tin đúng. Ngưỡng cosine khởi đầu cần được kiểm tra trên dữ liệu thực tế, không phải điểm xác suất chính xác.
 - Bộ lọc số học theo giá được xử lý trực tiếp; các yêu cầu phức tạp về cấu hình vẫn cần kiểm tra kết quả tư vấn.
+- Sàng lọc gaming dựa trên bằng chứng GPU và ngân sách là bước chọn ban đầu, chưa có benchmark, TGP, bảng quy đổi CPU/GPU hoặc bộ so khớp từng laptop với từng game. Có GPU rời không đồng nghĩa mọi game đều phù hợp.
+- Nhận diện tên game/đổi game dùng quy tắc theo ngữ cảnh gần đây, chưa bao phủ mọi cách nói; ngân sách không được giữ vô hạn trong lịch sử rất dài.
+- Truy xuất tên game chưa chứng minh tài liệu đúng phiên bản hoặc đủ để kết luận hiệu năng; nguồn và yêu cầu có thể thay đổi.
+- Lượt tên game tra tài liệu để giải thích yêu cầu; chưa tự chọn lại laptop hoặc xác minh FPS cho máy đã gợi ý.
+- Có thông báo lỗi riêng khi chỉ mục hoặc dịch vụ thực sự không sẵn sàng. Thêm tài liệu game không sửa mọi lỗi RAG hoặc lưu hội thoại.
 - Mô hình vẫn có thể trả lời sai; cần đối chiếu nguồn và kiểm tra các tình huống demo.
 - PDF ảnh quét cần OCR trước; DOC cũ phải chuyển sang DOCX. Việc đọc DOCX tập trung vào đoạn văn và bảng cơ bản.
 - Giới hạn xử lý: 10 MB/file, tối đa 200 trang PDF và 150 đoạn/file.
@@ -321,3 +397,5 @@ Tài liệu kỹ thuật:
 - [Pandas](https://pandas.pydata.org/docs/)
 - [pypdf](https://pypdf.readthedocs.io/)
 - [python-docx](https://python-docx.readthedocs.io/)
+
+Nguồn tham khảo game: các URL trong `data/game_requirements/*.txt` (Riot Games, Valve/Steam, HoYoverse, PUBG Support, BlueStacks Support). Đọc ngày đối chiếu và phạm vi trong từng tài liệu trước khi áp dụng.
