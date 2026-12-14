@@ -2,7 +2,6 @@
 
 Đồ án cuối kỳ môn Python: xây dựng ứng dụng web hỗ trợ tư vấn laptop, trả lời câu hỏi từ dữ liệu tham khảo và tiếp nhận yêu cầu cần nhân viên xử lý.
 
-
 Ứng dụng sử dụng Streamlit cho giao diện, Supabase cho cơ sở dữ liệu và xác thực, Cloudflare Workers AI cho sinh câu trả lời và embeddings, FAISS cho tìm kiếm ngữ nghĩa.
 
 ## 1. Giới thiệu
@@ -103,6 +102,18 @@ Mỗi sản phẩm có thể lưu URL nguồn, tên nguồn và thời điểm t
 
 **AI không tự tìm toàn bộ Internet khi khách gửi câu hỏi.** Công cụ thu thập được quản trị viên chủ động chạy; AI trả lời từ dữ liệu và tài liệu đã được đưa vào hệ thống.
 
+### Dataset kèm theo
+
+| File | Nội dung |
+|---|---|
+| [`data/products.csv`](data/products.csv) | Bản xuất danh mục laptop, thông số và metadata nguồn tại thời điểm chuẩn bị bài nộp |
+| [`data/knowledge.csv`](data/knowledge.csv) | Bản xuất kho kiến thức, nội dung tham khảo và nhãn mô phỏng/thực tế |
+| [`data/huong_dan_ve_sinh.txt`](data/huong_dan_ve_sinh.txt) | Tài liệu mô phỏng dùng để kiểm tra đọc file và truy xuất nội dung |
+
+CSV được dùng để khôi phục dữ liệu vào database mới, không phải giá trực tuyến tại thời điểm đọc. Giữ nguyên các giá trị thiếu; không tự điền thông số hoặc giá chưa xác minh. Thông tin nguồn cụ thể cần đối chiếu ở từng bản ghi. Các sản phẩm mẫu Apple trong script seed sử dụng URL thông số của Apple, không phải dữ liệu giá HACOM.
+
+Không kèm dữ liệu tài khoản, hội thoại hoặc phiếu hỗ trợ thật trong dataset công khai. Embeddings có thể tạo lại từ dữ liệu nguồn; không bắt buộc xuất bảng `rag_documents` để cài đặt bản mới.
+
 ### Xử lý dữ liệu
 
 - Trích xuất tên, cấu hình, giá và metadata nguồn khi tìm thấy trên trang sản phẩm.
@@ -112,6 +123,8 @@ Mỗi sản phẩm có thể lưu URL nguồn, tên nguồn và thời điểm t
 - Chia văn bản thành các đoạn tối đa 1.200 ký tự, chồng lấp 180 ký tự.
 - Tạo embeddings và lưu cùng văn bản, metadata trong Supabase.
 - Chuẩn hóa L2 các vector và tìm kiếm bằng FAISS IndexFlatIP để so sánh cosine.
+
+Cơ chế chống trùng sản phẩm dựa trên `source_key` tạo từ URL nguồn: bản ghi cùng khóa được cập nhật, khóa chưa có được thêm mới. Cùng model ở URL khác hoặc dữ liệu nhập tay thiếu khóa vẫn có thể trùng về mặt sản phẩm. Sau khi cập nhật dữ liệu, quản trị viên cần đồng bộ embeddings.
 
 Vector được lưu bền vững trong Supabase. Chỉ mục FAISS nằm trong bộ nhớ ứng dụng và được dựng lại từ vector đã lưu khi cần.
 
@@ -131,7 +144,8 @@ Vector được lưu bền vững trong Supabase. Chỉ mục FAISS nằm trong 
 | `support.py` | Gửi, xem và xử lý phiếu hỗ trợ |
 | `admin.py` | Quản trị sản phẩm |
 | `stats.py` | Tổng hợp và trực quan hóa dữ liệu hỏi đáp |
-| `sql/` | Các script cơ sở dữ liệu và dữ liệu khởi tạo |
+| `sql/` | Bộ dựng database mới, dữ liệu mẫu tùy chọn và hướng dẫn khôi phục |
+| `data/` | Dataset CSV và tài liệu nguồn dùng để khôi phục, kiểm tra ứng dụng |
 | `requirements.txt` | Thư viện cần cài đặt |
 
 Luồng RAG nâng cấp sử dụng các hàm truy xuất trong `rag_engine.py`; kho kiến thức không có trang xem công khai trong menu khách hàng.
@@ -148,12 +162,25 @@ Luồng RAG nâng cấp sử dụng các hàm truy xuất trong `rag_engine.py`;
 
 Tài khoản được quản lý bởi Supabase Auth. Các bảng nghiệp vụ sử dụng RLS để kiểm soát thao tác theo người dùng và UID quản trị viên.
 
+### Bộ SQL dùng để cài mới
+
+| File | Cách sử dụng |
+|---|---|
+| [`sql/00_setup_database.sql`](sql/00_setup_database.sql) | Tạo đủ 5 bảng nghiệp vụ, chỉ mục và RLS trên dự án Supabase mới |
+| [`sql/01_seed_products_optional.sql`](sql/01_seed_products_optional.sql) | Chỉ dùng nếu không nhập `products.csv`; chạy một lần trên bảng sản phẩm trống |
+| [`sql/02_seed_knowledge_optional.sql`](sql/02_seed_knowledge_optional.sql) | Chỉ dùng nếu không nhập `knowledge.csv`; chạy một lần trên bảng kiến thức trống |
+| [`sql/HUONG_DAN_DATABASE.md`](sql/HUONG_DAN_DATABASE.md) | Hướng dẫn chi tiết tạo schema, nhập dữ liệu và kiểm tra |
+
+Bộ này dùng để dựng lại ứng dụng, không phải bản dump đầy đủ của database đang hoạt động. `00_setup_database.sql` từ chối chạy nếu đã có bất kỳ bảng nghiệp vụ nào của ứng dụng.
+
+Các script từng bước cũ như `admin_permissions.sql`, `chat_logs.sql`, `knowledge.sql`, `product_sources.sql`, `seed_products.sql`, `support_tickets.sql` và `upgrade_rag.sql` có thể còn trong repository để lưu quá trình phát triển. **Không chạy nối tiếp các script cũ với bộ dựng mới**, vì có thể trùng bảng/cột/chính sách hoặc dữ liệu seed.
+
 ## 8. Cài đặt và chạy trên máy
 
 ### Bước 1: Chuẩn bị
 
 - Python 3.12 để khớp môi trường triển khai của dự án.
-- Một dự án Supabase đã thiết lập cơ sở dữ liệu và Auth.
+- Tài khoản Supabase để tạo dự án mới, hoặc dự án hiện có đã cấu hình đầy đủ.
 - Cloudflare Account ID và API token có quyền Workers AI.
 - Tải source code và mở thư mục dự án bằng VS Code.
 
@@ -168,17 +195,22 @@ py -3.12 -m venv .venv
 
 Nếu đã có môi trường ảo phù hợp, chỉ cần chạy lệnh cài thư viện.
 
-### Bước 3: Thiết lập Supabase
+### Bước 3: Thiết lập Supabase và nhập dataset
 
-1. Tạo dự án Supabase.
-2. Chuẩn bị tài khoản quản trị trong Supabase Auth và lấy UID của tài khoản.
-3. Chạy các script tạo bảng, dữ liệu và RLS của dự án trong SQL Editor.
-4. Thay UID mẫu trong các chính sách quản trị bằng đúng UID vừa lấy.
-5. Chạy `sql/upgrade_rag.sql` để thêm bảng và quyền cho phần RAG nếu chưa có.
-6. Cấu hình Auth cho đăng ký/đăng nhập bằng email. Nếu bật xác nhận email, người dùng cần xác nhận trước khi đăng nhập.
-7. Bật Anonymous Sign-Ins nếu cần lưu hội thoại của khách chưa đăng nhập theo luồng hiện có.
+**Các bước dưới đây dành cho dự án Supabase mới. Nếu đang dùng database đã hoạt động, không chạy lại bộ tạo mới.**
 
-**Lưu ý:** `upgrade_rag.sql` chỉ bổ sung phần RAG, không thay thế các script tạo những bảng nghiệp vụ còn lại.
+1. Tạo dự án Supabase mới.
+2. Chuẩn bị một tài khoản quản trị trong Supabase Authentication và lấy UID. Ứng dụng xác định quyền quản trị bằng UID; không tự cấp quyền dựa trên tên hiển thị.
+3. Mở `sql/00_setup_database.sql`, thay tất cả `YOUR_ADMIN_USER_ID` bằng UID vừa lấy. Giữ dấu nháy đơn và `::uuid` trong SQL.
+4. Chạy toàn bộ file đã sửa trong Supabase SQL Editor. File này tạo đủ bảng `products`, `knowledge`, `chat_logs`, `support_tickets`, `rag_documents`, các chỉ mục và RLS.
+5. Nhập `data/products.csv` vào bảng `products` đang trống và `data/knowledge.csv` vào bảng `knowledge` đang trống. Ghép cột theo tên, giữ UUID và giá trị thiếu phù hợp; không nhập lặp cùng CSV để cập nhật dữ liệu.
+6. Đặt cùng UID quản trị vào `ADMIN_USER_ID` trong Secrets ở bước 4.
+7. Cấu hình Auth cho đăng ký/đăng nhập bằng email. Nếu bật xác nhận email, người dùng cần xác nhận trước khi đăng nhập.
+8. Bật Anonymous Sign-Ins nếu sử dụng luồng lưu hội thoại của khách chưa đăng nhập.
+
+**Khi đã nhập CSV, bỏ qua cả hai file seed optional.** Nếu không có CSV, có thể chạy `01_seed_products_optional.sql` và `02_seed_knowledge_optional.sql`, mỗi file một lần trên bảng tương ứng đang trống. Đây chỉ là dữ liệu mẫu tối thiểu, không phải toàn bộ dataset đã thu thập.
+
+Không chạy thêm `upgrade_rag.sql` hoặc các script tạo bảng cũ sau `00_setup_database.sql`. Chi tiết xem [Hướng dẫn database](sql/HUONG_DAN_DATABASE.md).
 
 ### Bước 4: Cấu hình Secrets
 
@@ -215,20 +247,24 @@ Mở URL mà Streamlit hiển thị trong terminal, thường là `http://localh
 3. Bấm **Đồng bộ embeddings sản phẩm và kiến thức**.
 4. Chờ thông báo hoàn tất rồi thử hỏi AI.
 
+Để khôi phục tài liệu mẫu từ dataset, tải `data/huong_dan_ve_sinh.txt` trong tab **Tài liệu AI**, đặt tên **Hướng dẫn vệ sinh laptop**, chọn **Đây là tài liệu mô phỏng**, kiểm tra nội dung và xác nhận tạo embeddings. Chỉ nhập hai CSV chưa tự lập chỉ mục cho file TXT này.
+
 Sau mỗi lần thu thập hoặc sửa/xóa sản phẩm, kiến thức, cần đồng bộ lại. Các tài liệu không thay đổi có thể sử dụng lại embeddings đã lưu.
 
 Đối với PDF, DOCX hoặc TXT mới: tải file trong tab Tài liệu AI, nhập tên, chọn đúng loại mô phỏng/thực tế, kiểm tra nội dung và xác nhận. File được tạo embeddings ngay sau thao tác tải lên thành công.
 
 ## 9. Triển khai online
 
-1. Đưa source code và `requirements.txt` lên GitHub.
+1. Đưa đầy đủ các module Python, `requirements.txt`, thư mục `sql` và `data` lên GitHub. Các file như `accounts.py`, `collector.py`, `support.py`, `rag_engine.py`, `handoff.py` phải có đúng tên và vị trí để ứng dụng import được. Không chỉ tải riêng `app.py` hoặc vài file vừa sửa.
 2. Tạo ứng dụng trên Streamlit Community Cloud, chọn repository, nhánh và file chạy `app.py`.
 3. Chọn môi trường Python phù hợp với dự án.
 4. Cấu hình Secrets trong phần quản lý ứng dụng.
 5. Sử dụng Supabase đã có đủ bảng, RLS và dữ liệu.
 6. Chờ cài thư viện, mở ứng dụng và kiểm tra lại các luồng chính.
 
-Nếu local và online dùng cùng Supabase và cùng model embeddings, bản online có thể sử dụng các vector đã lưu mà không cần tạo lại toàn bộ.
+Nếu local và online dùng cùng Supabase và cùng model embeddings, bản online có thể sử dụng các vector đã lưu mà không cần tạo lại toàn bộ. Lưu sản phẩm hoặc tài liệu từ một bản sẽ cập nhật database chung; cần kiểm tra dữ liệu trước khi thao tác.
+
+Website nguồn có thể từ chối thu thập bằng HTTP 403 hoặc giới hạn yêu cầu. Khi đó công cụ dừng, không vượt chặn. Có thể sử dụng dataset đã lưu để demo; thử từ local chỉ khi nguồn vẫn cho phép truy cập, không bảo đảm sẽ thành công.
 
 Nên thêm các mục sau vào `.gitignore`:
 
