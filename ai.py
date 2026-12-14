@@ -49,7 +49,7 @@ def doc_danh_muc():
 def doc_khoang_gia(cau_hoi):
     q = chuan_hoa(cau_hoi)
     number = r"(\d+(?:[.,]\d+)?)"
-    unit = r"(?:trieu|trd|tr(?![a-z]))"
+    unit = r"(?:trieu|trd|tr(?![a-z])|cu(?![a-z0-9]))"
     match = re.search(rf"\btu\s+{number}\s*(?:{unit})?\s*(?:den|toi|[-–])\s*{number}\s*{unit}", q)
     if match:
         low, high = [int(Decimal(x.replace(',', '.')) * 1_000_000) for x in match.groups()]
@@ -322,6 +322,89 @@ def de_nghi_nhan_vien():
     )
 
 
+def co_nhu_cau_gaming(cau_hoi, lich_su):
+    """Chỉ theo dõi nhu cầu người dùng, không đọc lời AI như yêu cầu mới."""
+    questions = [m.get("content", "") for m in lich_su[-10:] if m.get("role") == "user"]
+    for question in reversed(questions + [cau_hoi]):
+        q = chuan_hoa(question)
+        if re.search(r"khong\s+(?:can\s+)?(?:choi game|gaming)|khong choi|bo\s+(?:nhu cau\s+)?gaming|chi\s+(?:can\s+)?(?:van phong|hoc tap|lap trinh)", q):
+            return False
+        if re.search(r"\b(?:gaming|choi game|game|valorant|genshin|pubg|minecraft|cs2|lien minh)\b", q):
+            return True
+    return False
+
+
+def gpu_roi_tham_khao(product):
+    # Chỉ nhận tên GPU thể hiện rõ trong trường GPU hoặc tên SKU của nguồn.
+    # Không coi nhãn "gaming" hay GPU tích hợp Vega/Arc/UHD là chứng cứ GPU rời.
+    text = chuan_hoa(str(product.get("gpu") or "") + " " + str(product.get("name") or ""))
+    match = re.search(r"\b(?:nvidia\s+)?(?:geforce\s+)?(rtx|gtx)\s*[- ]?\s*(\d{3,4})(?:\s*ti)?\b", text)
+    if match:
+        return match.group(1).upper() + " " + match.group(2)
+    match = re.search(r"\brx\s*[- ]?\s*(\d{3,4})(?:[ms])?\b", text)
+    if match:
+        return "Radeon RX " + match.group(1)
+    return None
+
+
+def xu_ly_tu_van_gaming(cau_hoi, lich_su):
+    if not co_nhu_cau_gaming(cau_hoi, lich_su):
+        return None
+    q = chuan_hoa(cau_hoi)
+    # Trường hợp người dùng chủ động muốn GPU tích hợp/game nhẹ cần tư vấn
+    # riêng theo game; không áp dụng tiêu chí GPU rời mặc định.
+    if re.search(r"khong can (?:gpu|card) roi|(?:gpu|card) tich hop|game nhe", q):
+        return None
+    if not re.search(r"gaming|game|choi|valorant|genshin|pubg|minecraft|cs2|lien minh|ngan sach|trieu|\btr\b|\bcu\b|goi y|tu van|tim|chon|laptop|nhu cau|muc dich|xem tiep|con mau nao", q):
+        return None
+    # Không thay luồng hỏi thông số/so sánh/nguồn/bảo hành của một máy cụ thể.
+    if re.search(r"cau hinh|thong so|so sanh|bao hanh|doi tra|giao hang|nguon|thu thap|con hang|choi duoc|may nay|may do|mau nay|mau do|gia bao nhieu", q):
+        return None
+    if re.fullmatch(r"(?:xin chao|chao|cam on|ok|oke|duoc roi)[.!?\s]*", q):
+        return None
+    budget = ngan_sach_theo_hoi_thoai("tu van gaming " + cau_hoi, lich_su)
+    if budget is None:
+        return ("Bạn dự định chi tối đa khoảng bao nhiêu và muốn chơi game nào? "
+                "Mình sẽ dựa vào cả hai để xem những lựa chọn phù hợp hơn.", [])
+    products = loc_theo_gia(doc_danh_muc(), budget)
+    eligible = []
+    for product in products:
+        gpu = gpu_roi_tham_khao(product)
+        ram = product.get("ram_gb")
+        try:
+            if ram is not None and float(ram) < 8:
+                continue
+        except (ValueError, TypeError):
+            continue
+        if gpu:
+            eligible.append((product, gpu))
+    if not eligible:
+        st.session_state["rag_can_nhan_vien"] = True
+        return (
+            f"Với mức {mo_ta_ngan_sach(budget)}, mình chưa tìm thấy mẫu có thông tin GPU rời rõ ràng "
+            "để đưa vào danh sách tham khảo gaming hiện tại. "
+            "Mình chưa muốn gợi ý một máy chỉ vì giá vừa ngân sách. "
+            "Một số máy dùng GPU tích hợp vẫn có thể chơi game nhẹ, nhưng cần biết tên game và kiểm tra cấu hình cụ thể. "
+            "Bạn định chơi game nào? Nếu cần, bạn có thể nhờ nhân viên kiểm tra thêm bên dưới.", []
+        )
+    # Giá đã được lọc bằng Python. Không dùng LLM để thêm hoặc thay mẫu.
+    selected = eligible[:4]
+    lines = [f"Với mức {mo_ta_ngan_sach(budget)}, bạn có thể xem trước những mẫu có GPU rời này nhé:", ""]
+    def safe(value):
+        text = re.sub(r"[\r\n]+", " ", str(value))
+        return re.sub(r"([\\`*_[\]<>])", r"\\\1", text)
+    for number, (product, gpu) in enumerate(selected, 1):
+        details = [gpu]
+        if product.get("ram_gb") is not None:
+            details.append(f"RAM {product['ram_gb']} GB")
+        if product.get("ssd_gb") is not None:
+            details.append(f"SSD {product['ssd_gb']} GB")
+        lines.append(f"- **{safe(product.get('name') or 'Laptop')}** — giá tham khảo **{dinh_dang_tien(gia_hop_le(product))} đồng**; " + ", ".join(details) + f". [{number}]")
+    lines += ["", "Đây là các lựa chọn để kiểm tra tiếp theo từng game, chưa phải cam kết mức FPS hoặc thiết lập đồ họa. Giá tham khảo có thể thay đổi.",
+              "", "Bạn chủ yếu chơi game nào để mình tư vấn sát hơn?"]
+    return "\n".join(lines), [nguon_san_pham(product, i) for i, (product, gpu) in enumerate(selected, 1)]
+
+
 def tra_loi(cau_hoi, lich_su):
     st.session_state["rag_can_nhan_vien"] = False
     text = chuan_hoa(cau_hoi)
@@ -330,6 +413,9 @@ def tra_loi(cau_hoi, lich_su):
         return "Mình có thể giúp bạn gửi yêu cầu đến nhân viên. Hãy kiểm tra nội dung và xác nhận ở mục bên dưới nhé.", []
     if text.strip(" !.?\n") in ("xin chao", "chao", "hello", "hi"):
         return "Chào bạn! Bạn đang cần tìm laptop cho học tập, làm việc hay chơi game? Cho mình biết ngân sách để mình tư vấn nhé.", []
+    gaming = xu_ly_tu_van_gaming(cau_hoi, lich_su)
+    if gaming is not None:
+        return gaming
     danh_sach = danh_sach_theo_gia(cau_hoi, lich_su)
     if danh_sach is not None:
         # Python lọc và chọn mẫu; mô hình diễn đạt tư vấn tự nhiên.
@@ -401,6 +487,15 @@ QUY TẮC TRẢ LỜI:
   kiến thức chung với thông số đã xác minh của sản phẩm.
 - Khi nêu thông số hoặc giá, dẫn số nguồn tương ứng như [1], [2].
 - Chỉ dẫn các số nguồn có trong dữ liệu được cung cấp.
+
+QUY TẮC VỀ TƯ VẤN GAMING:
+- Giữ nhu cầu và ngân sách khách đã nêu trong hội thoại.
+- Một máy có giá trong ngân sách không tự động phù hợp chơi game.
+- Chưa biết tên game, mức đồ họa và FPS mong muốn thì hỏi thêm;
+  không gọi mọi mẫu văn phòng là laptop phù hợp gaming.
+- Không cam kết hiệu năng chỉ dựa vào tên CPU/GPU hoặc nhãn gaming.
+- Không đề nghị tăng ngân sách khi chưa giải thích rõ các lựa chọn
+  và giới hạn trong mức khách đã đưa ra.
 
 QUY TẮC VỀ NGUỒN VÀ GIÁ:
 - Nếu la_danh_muc_cua_hang là false, đây là sản phẩm tham khảo
