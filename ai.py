@@ -406,18 +406,25 @@ def xu_ly_tu_van_gaming(cau_hoi, lich_su):
 
 
 def ten_game_tiep_noi(cau_hoi, lich_su):
-    """Nhận câu trả lời ngắn ngay sau khi AI hỏi tên game.
+    """Nhận tên game và lượt đổi game trong ngữ cảnh gần nhất.
 
-    Không dùng câu hỏi cũ của AI để áp đặt nhu cầu lên một chủ đề mới.
-    Đây là nhận diện lượt tiếp nối, không phải danh sách game được hỗ trợ.
+    Tên nhận diện chỉ dùng tìm tài liệu, không chứng minh game được hỗ trợ.
+    Không lấy nhu cầu gaming cũ để ghi đè một chủ đề mới.
     """
     raw = unicodedata.normalize("NFC", str(cau_hoi)).strip()
     q = chuan_hoa(raw)
+    if not raw or len(raw) > 100 or len(raw.split()) > 14:
+        return None
     last_ai = next((str(m.get("content", "")) for m in reversed(lich_su)
                     if m.get("role") == "assistant"), "")
-    asked_game = re.search(r"(?:choi|ten)\s+(?:tro\s+)?game\s+(?:nao|gi)", chuan_hoa(last_ai))
-    if not asked_game or not raw or len(raw) > 100 or len(raw.split()) > 14:
-        return None
+    last_text = chuan_hoa(last_ai)
+    asked_game = bool(re.search(r"(?:choi|ten)\s+(?:tro\s+)?game\s+(?:nao|gi)", last_text))
+    known_games = (
+        r"(?:free\s*fire(?:\s+max)?|pubg(?:\s+mobile)?|valorant|genshin(?:\s+impact)?|"
+        r"minecraft|cs2|counter[- ]strike\s*2|lien minh(?: huyen thoai)?|dota\s*2|roblox)"
+    )
+    game_context = bool(re.search(r"\b(?:game|gaming|choi|fps)\b", last_text)
+                        or re.search(r"\b" + known_games + r"\b", last_text))
     # Giữ các câu hỏi sản phẩm, thay ngân sách và chuyển chủ đề ở luồng cũ.
     if re.search(r"cau hinh|thong so|so sanh|bao hanh|doi tra|giao hang|nguon|"
                  r"laptop|macbook|cpu|gpu|ram|ssd|ngan sach|trieu|\btr\b|\bcu\b|"
@@ -428,10 +435,32 @@ def ten_game_tiep_noi(cau_hoi, lich_su):
         return None
     if re.fullmatch(r"(?:xin chao|chao|cam on|ok|oke|duoc roi)[.!?\s]*", q):
         return None
-    prefix = re.match(r"^(?:(?:toi|minh|em|anh|chi)\s+)?(?:muon\s+|chu yeu\s+)?choi\s+(?:game\s+)?|^game\s+", q)
-    name = (raw[prefix.end():] if prefix else raw).strip(" .!?\n")
-    # Yêu cầu có tên bằng chữ; một câu trả lời chỉ gồm số chưa phải tên game.
-    return name if name and any(c.isalpha() for c in name) else None
+    # Cắt phần dẫn và đuôi câu, giữ nguyên tên người dùng để tra tài liệu.
+    switch = re.match(r"^(?:(?:vay|the)\s+)?con\s+(?:game\s+)?", q)
+    explicit = re.match(r"^(?:(?:toi|minh|em|anh|chi)\s+)?(?:muon\s+|chu yeu\s+)?choi\s+(?:game\s+)?|^game\s+", q)
+    if switch:
+        if not game_context:
+            return None
+        name = raw[switch.end():]
+    elif explicit:
+        if not (asked_game or game_context):
+            return None
+        name = raw[explicit.end():]
+    elif asked_game:
+        name = raw
+    elif game_context and re.fullmatch(known_games + r"[.!?\s]*", q):
+        name = raw
+    else:
+        return None
+    name = name.strip(" .!?\n")
+    suffix = re.search(r"\s+thi\s+(?:sao|the nao)$", chuan_hoa(name))
+    if suffix:
+        name = name[:suffix.start()].strip()
+    # Các cụm thiếu tên hoặc số tiền không được biến thành tên trò chơi.
+    normalized = chuan_hoa(name)
+    if not name or normalized in ("game", "gi", "nao", "thi sao", "thi the nao"):
+        return None
+    return name if any(c.isalpha() for c in name) else None
 
 
 def tai_lieu_cho_game(ten_game):
