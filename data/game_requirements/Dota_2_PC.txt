@@ -1,0 +1,16 @@
+DOTA 2 — DOTA2 — CẤU HÌNH WINDOWS
+Ngày đối chiếu: 14/12/2026. Tóm tắt nguồn Valve / Steam.
+
+Dota 2 tối thiểu theo bảng Windows trên Steam:
+- CPU Intel hoặc AMD hai nhân, 2.8GHz.
+- RAM 4GB.
+- GPU NVIDIA GeForce 8600/9600GT hoặc ATI/AMD Radeon HD2600/3600.
+- DirectX 11; sound card tương thích DirectX.
+- Internet băng thông rộng; dung lượng trống 60GB.
+
+Lưu ý hệ điều hành Dota 2: bảng game còn ghi Windows 7 hoặc mới hơn, nhưng chú thích cùng trang nói Steam Client chỉ hỗ trợ Windows 10 trở lên từ 01/01/2024. Vì vậy, không dùng dòng Windows 7 để kết luận bản Steam hiện tại còn hỗ trợ hệ đó.
+
+Nguồn Valve / Steam, Dota 2, mục System Requirements:
+https://store.steampowered.com/app/570/Dota_2/
+
+Giới hạn: nguồn đã đối chiếu chỉ có cấu hình tối thiểu, không có bảng khuyến nghị hoặc FPS mục tiêu. Tài liệu này không áp cấu hình macOS/Linux sang Windows. Chưa có benchmark laptop; không suy ra trải nghiệm giao tranh, FPS hay mức đồ họa từ việc máy chỉ đạt tối thiểu.

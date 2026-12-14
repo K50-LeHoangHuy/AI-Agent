@@ -1,0 +1,15 @@
+COUNTER-STRIKE 2 — CS2 — CẤU HÌNH WINDOWS
+Ngày đối chiếu: 14/12/2026. Tóm tắt bảng cấu hình trên trang Steam do Valve phát hành.
+
+CS2 tối thiểu trên Windows:
+- Windows 10.
+- CPU có 4 luồng xử lý phần cứng; Intel Core i5-750 hoặc cao hơn theo nguồn.
+- RAM 8GB.
+- Card đồ họa có bộ nhớ ít nhất 1GB, tương thích DirectX 11 và hỗ trợ Shader Model 5.0.
+- DirectX 11; dung lượng trống 85GB.
+
+Nguồn Valve / Steam, Counter-Strike 2, mục System Requirements:
+https://store.steampowered.com/app/730?l=english
+
+Phạm vi: Counter-Strike 2 trên Windows, không dùng bảng cũ của CS:GO. Steam còn có mục Linux, nhưng tài liệu này không trích cấu hình Linux.
+Giới hạn: phần nguồn đã đối chiếu chỉ nêu tối thiểu, chưa có bảng khuyến nghị hoặc mức FPS mục tiêu. Đáp ứng mức tối thiểu không chứng minh laptop đạt 144/240 FPS hoặc chơi mượt ở thiết lập cụ thể. Chưa có benchmark từng laptop trong tài liệu này; không tự đặt tên GPU khuyến nghị thay cho thông tin nguồn.

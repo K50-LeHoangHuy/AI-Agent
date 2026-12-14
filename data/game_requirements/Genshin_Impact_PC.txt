@@ -1,0 +1,11 @@
+GENSHIN IMPACT — GENSHIN — NGUYÊN THẦN — PC WINDOWS
+Ngày đối chiếu: 14/12/2026; bài HoYoverse cập nhật 11/11/2025.
+
+Genshin Impact tối thiểu: Windows 10 64-bit; Intel Core i5 thế hệ 6 hoặc AMD Ryzen tương đương; RAM 8GB; GPU rời GeForce GTX 1050 hoặc tương đương, hoặc GPU tích hợp Intel Iris Xe hoặc tương đương theo nguồn; DirectX 11; trống ít nhất 110GB.
+
+Genshin Impact khuyến nghị: Windows 10/11 64-bit; Core i7 thế hệ 7 hoặc AMD Ryzen 5000 trở lên; RAM 16GB; GPU rời GeForce GTX 1060 6GB trở lên; DirectX 11; trống ít nhất 110GB. HoYoverse khuyến nghị cài trên SSD.
+
+Nguồn HoYoverse Help Center: What are the system requirements to play Genshin Impact?
+https://support.hoyoverse.com/hc/en-us/articles/52089402685593-What-are-the-system-requirements-to-play-Genshin-Impact
+
+Giới hạn: dung lượng có thể tăng sau cập nhật. Không áp bảng PC cho điện thoại. Nguồn nêu Iris Xe không có nghĩa mọi GPU Intel UHD đều tương đương. Chưa có benchmark laptop hoặc cam kết FPS, độ phân giải và thiết lập cụ thể trong tài liệu này.

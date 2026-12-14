@@ -1,0 +1,18 @@
+PUBG: BATTLEGROUNDS — YÊU CẦU CẤU HÌNH PC WINDOWS
+Ngày đối chiếu: 14/12/2026. Bài nguồn cập nhật 17/01/2023; cần xem lại khi game thay đổi.
+
+PUBG bản PC: cấu hình tối thiểu công bố:
+- Windows 10; CPU Intel i5-4430 hoặc AMD FX-6300.
+- RAM 8GB; GPU NVIDIA GeForce GTX 960 2GB hoặc AMD Radeon R7 370 2GB.
+- DirectX 11; Internet băng thông rộng; dung lượng trống 40GB.
+
+PUBG bản PC: cấu hình khuyến nghị công bố:
+- Windows 10; CPU Intel i5-6600K hoặc AMD Ryzen 5 1600.
+- RAM 16GB; GPU NVIDIA GeForce GTX 1060 3GB hoặc AMD Radeon RX 580 4GB.
+- DirectX 11; Internet băng thông rộng; dung lượng trống 50GB.
+
+Nguồn chính thức: PUBG Support, “What are the minimum and recommended requirements to play PUBG?”
+https://support.pubg.com/hc/en-us/articles/115002108373-What-are-the-minimum-and-recommended-requirements-to-play-PUBG
+
+Phạm vi: không áp bảng này cho PUBG Mobile chạy giả lập. Khách nói “PUBG” chưa xác định phiên bản thì cần làm rõ PC hay Mobile.
+Giới hạn: cấu hình tối thiểu không bảo đảm chơi mượt. Chưa có benchmark laptop; không suy ra FPS hoặc coi GPU laptop và desktop tương đương chỉ theo tên.

@@ -1,0 +1,17 @@
+VALORANT — YÊU CẦU CẤU HÌNH PC WINDOWS
+Ngày đối chiếu: 14/12/2026.
+
+VALORANT: các mức Riot công bố:
+- Tối thiểu, nhãn 30 FPS: CPU Intel i3-540 hoặc AMD Athlon 200GE; GPU Intel HD 4000 hoặc AMD Radeon R5 220.
+- Khuyến nghị, nhãn 60 FPS: CPU Intel i3-4150 hoặc AMD Ryzen 3 1200; GPU NVIDIA GeForce GT 730 hoặc AMD Radeon R7 240.
+- Mức cao, nhãn 144+ FPS trên trang cấu hình: CPU Intel i5-9400F 2.90GHz hoặc AMD Ryzen 5 2600X; GPU NVIDIA GTX 1050 Ti, AMD Radeon R7 370 hoặc Intel Arc A310.
+https://playvalorant.com/vi-vn/specs/
+
+VALORANT: điều kiện hệ thống trong tài liệu hỗ trợ:
+- RAM 4GB; GPU rời cần VRAM ít nhất 1GB.
+- Windows 10 build 19041+ hoặc Windows 11, 64-bit; DirectX 11; CPU hỗ trợ SSE 4.2 hoặc AVX. Không hỗ trợ CPU ARM.
+- Windows 11 cần TPM 2.0 và UEFI Secure Boot. Windows 10 ở hạng Ascendant trở lên cũng cần hai tính năng này, trừ Hàn Quốc theo nguồn.
+- Không hỗ trợ cloud gaming hoặc máy ảo.
+https://support.riotgames.com/en-us/valorant/support-tools/minimum-recommended-pc-specs
+
+Giới hạn: các nhãn FPS là mức tham khảo do Riot công bố, không phải cam kết FPS cho laptop cụ thể. Chưa có benchmark laptop.

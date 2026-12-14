@@ -1,0 +1,14 @@
+LIÊN MINH HUYỀN THOẠI — LMHT — LEAGUE OF LEGENDS — LOL
+Phạm vi: PC Windows, không phải Liên Minh: Tốc Chiến.
+Ngày đối chiếu: 14/12/2026; nguồn Riot cập nhật 22/09/2026.
+
+LMHT / LoL tối thiểu: CPU Intel Core i3-530 hoặc AMD FX-4100; RAM 2GB; GPU GeForce 400 Series, AMD HD 6570 hoặc Intel HD 4600; VRAM 1GB; trống 16GB HDD. CPU cần SSE 4.2, GPU cần DirectX 11 feature level 11_0. Không hỗ trợ CPU ARM.
+
+LMHT / LoL khuyến nghị: Intel Core i5-8250 hoặc AMD Ryzen 3 1200; RAM 4GB; GPU GeForce 560, Radeon HD 6950 hoặc Intel UHD 630; VRAM 2GB; trống 16GB SSD.
+
+Windows x64: tối thiểu Windows 10 build 19041+ hoặc Windows 11; mức khuyến nghị Windows 11. Windows 11 cần bật TPM 2.0 theo bảng nguồn.
+
+Nguồn Riot Games: Minimum and Recommended System Requirements (League of Legends).
+https://support.riotgames.com/en-us/league-of-legends/performance/minimum-and-recommended-system-requirements-league-of-legends
+
+Giới hạn: mức tối thiểu vẫn có thể gặp vấn đề hiệu năng. Đây không phải benchmark laptop; chưa có dữ liệu xác nhận FPS hoặc quy đổi GPU desktop sang laptop cụ thể.

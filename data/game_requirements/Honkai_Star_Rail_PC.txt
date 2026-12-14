@@ -1,0 +1,17 @@
+HONKAI: STAR RAIL — HONKAI STAR RAIL — HSR — PC WINDOWS
+Ngày đối chiếu: 14/12/2026. Phạm vi: bảng thiết bị trong thông báo phiên bản 4.7, không thay cho mọi thông báo phiên bản sau.
+
+Honkai: Star Rail / HSR, mức được hỗ trợ (Supported Specifications):
+- Intel Core i5-4460, AMD tương đương hoặc tốt hơn.
+- RAM 8GB; GPU rời NVIDIA GeForce GTX 1050 trở lên.
+- Windows 10 64-bit trở lên; DirectX 11.
+
+Honkai: Star Rail / HSR, mức khuyến nghị:
+- Intel Core i7-9700, AMD tương đương hoặc tốt hơn.
+- RAM 16GB; GPU rời NVIDIA GeForce GTX 1060 6GB trở lên.
+- Windows 10 64-bit trở lên; DirectX 11.
+
+Nguồn: tài khoản Honkai: Star Rail trên HoYoLAB, Version 4.7 Update and Maintenance Notice.
+https://www.hoyolab.com/article/47375930?reply=1
+
+Giới hạn: phần bảng thiết bị đã đối chiếu không nêu dung lượng PC hoặc FPS mục tiêu, nên tài liệu không tự điền các số đó. Không áp cấu hình điện thoại sang PC hoặc khẳng định GPU tích hợp đạt mức GPU rời công bố. Chưa có benchmark laptop; cần kiểm tra thông báo game khi có phiên bản mới.

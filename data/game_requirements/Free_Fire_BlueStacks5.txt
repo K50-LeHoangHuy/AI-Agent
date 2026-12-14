@@ -1,0 +1,15 @@
+FREE FIRE — BLUESTACKS 5 TRÊN WINDOWS
+Tóm tắt nguồn BlueStacks, không phải công bố của Garena.
+Ngày đối chiếu: 14/12/2026.
+
+Free Fire: BlueStacks có hướng dẫn chơi qua BlueStacks 5. Tài liệu này chỉ xét cách đó, không áp cho mọi phần mềm giả lập, Free Fire MAX hoặc cấu hình điện thoại.
+Nguồn: BlueStacks Support, “Free Fire on PC with BlueStacks 5”, 29/07/2025.
+https://support.bluestacks.com/hc/en-us/articles/360059239591-Free-Fire-on-PC-with-BlueStacks-5
+
+Free Fire / BlueStacks 5: yêu cầu nền tảng giả lập, theo “System requirements for BlueStacks 5”, 09/08/2024:
+- Tối thiểu: CPU Intel/AMD, RAM 4GB, dung lượng trống 5GB, quyền quản trị, driver cập nhật.
+- BlueStacks mới nhất cần Windows 10+. Windows 7/8 chỉ dùng bản 5.21.300 trở xuống theo nguồn.
+- Khuyến nghị: CPU đa nhân điểm single-thread >1000; GPU tích hợp hoặc rời điểm benchmark >=750; RAM >=8GB, SSD, bật virtualization, Internet băng thông rộng.
+https://support.bluestacks.com/hc/en-us/articles/360056129211-System-requirements-for-BlueStacks-5
+
+Giới hạn: đây là yêu cầu giả lập, chưa phải benchmark Free Fire trên laptop. Đáp ứng chúng chưa bảo đảm FPS hoặc thiết lập cụ thể. Cần kiểm tra bản game, giả lập và laptop thực tế.
