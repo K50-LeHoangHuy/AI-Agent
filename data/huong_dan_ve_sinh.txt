@@ -1,0 +1,6 @@
+HƯỚNG DẪN VỆ SINH LAPTOP — MÔ PHỎNG
+
+Cửa hàng demo tiếp nhận yêu cầu vệ sinh laptop qua phiếu hỗ trợ.
+Khách cần cung cấp tên mẫu máy và mô tả tình trạng thiết bị.
+Nhân viên kiểm tra thiết bị trước khi thông báo chi phí.
+Chưa cam kết chi phí hoặc thời gian hoàn tất khi chưa kiểm tra máy.
